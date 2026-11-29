@@ -1,0 +1,249 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model HotelState {
+  id            String   @id
+  totalRooms    Int
+  occupiedRooms Int
+  updatedAt     DateTime @updatedAt
+}
+
+model Ingredient {
+  id                String          @id @default(cuid())
+  name              String          @unique
+  baseUnit          String
+  lowStockThreshold Float
+  inventories       Inventory[]
+  recipeItems       RecipeItem[]
+  stockMovements    StockMovement[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model StorageLocation {
+  id             String          @id @default(cuid())
+  name           String          @unique
+  inventories    Inventory[]
+  stockMovements StockMovement[]
+  createdAt      DateTime        @default(now())
+}
+
+model Inventory {
+  id                String          @id @default(cuid())
+  ingredientId      String
+  storageLocationId String
+  quantityBase      Float
+  ingredient        Ingredient      @relation(fields: [ingredientId], references: [id])
+  storageLocation   StorageLocation @relation(fields: [storageLocationId], references: [id])
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([ingredientId, storageLocationId])
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  category    String
+  unitPrice   Float
+  active      Boolean      @default(true)
+  recipeItems RecipeItem[]
+  orderLines  OrderLine[]
+  createdAt   DateTime     @default(now())
+}
+
+model RecipeItem {
+  id                 String     @id @default(cuid())
+  menuItemId         String
+  ingredientId       String
+  quantityPerPortion Float
+  menuItem           MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  ingredient         Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@unique([menuItemId, ingredientId])
+}
+
+model RestaurantOrder {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  source         String
+  locationLabel  String
+  guestName      String?
+  status         String          @default("PREPARING")
+  totalAmount    Float
+  deliveredAt    DateTime?
+  lines          OrderLine[]
+  stockMovements StockMovement[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model OrderLine {
+  id         String          @id @default(cuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  unitPrice  Float
+  order      RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem        @relation(fields: [menuItemId], references: [id])
+}
+
+model StockMovement {
+  id                String          @id @default(cuid())
+  idempotencyKey    String          @unique
+  ingredientId      String
+  storageLocationId String
+  orderId           String
+  type              String
+  quantityBase      Float
+  reference         String
+  ingredient        Ingredient      @relation(fields: [ingredientId], references: [id])
+  storageLocation   StorageLocation @relation(fields: [storageLocationId], references: [id])
+  order             RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+}
+
+model Guest {
+  id           String         @id @default(cuid())
+  name         String
+  phoneMasked  String
+  plateNumber  String?
+  reservations Reservation[]
+  requests     GuestRequest[]
+  createdAt    DateTime       @default(now())
+}
+
+model Reservation {
+  id           String             @id @default(cuid())
+  code         String             @unique
+  guestId      String
+  roomNumber   String
+  checkInDate  DateTime
+  checkOutDate DateTime
+  status       String             @default("RESERVED")
+  guest        Guest              @relation(fields: [guestId], references: [id])
+  digitalKey   DigitalKey?
+  requests     GuestRequest[]
+  integrations IntegrationEvent[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model DigitalKey {
+  id            String            @id @default(cuid())
+  reservationId String            @unique
+  token         String            @unique
+  status        String            @default("ACTIVE")
+  activatedAt   DateTime
+  expiresAt     DateTime
+  reservation   Reservation       @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  accessEvents  DoorAccessEvent[]
+  updatedAt     DateTime          @updatedAt
+}
+
+model DoorAccessEvent {
+  id           String     @id @default(cuid())
+  digitalKeyId String
+  method       String
+  result       String
+  roomNumber   String
+  digitalKey   DigitalKey @relation(fields: [digitalKeyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+}
+
+model GuestRequest {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  guestId       String
+  reservationId String
+  type          String
+  detail        String
+  priority      String      @default("NORMAL")
+  status        String      @default("NEW")
+  acceptedAt    DateTime?
+  completedAt   DateTime?
+  guest         Guest       @relation(fields: [guestId], references: [id])
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model ParkingSpot {
+  id        String           @id @default(cuid())
+  code      String           @unique
+  zone      String
+  status    String           @default("AVAILABLE")
+  sessions  ParkingSession[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Vehicle {
+  id         String            @id @default(cuid())
+  plate      String            @unique
+  brand      String
+  model      String
+  color      String
+  sessions   ParkingSession[]
+  detections CameraDetection[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+}
+
+model ParkingSession {
+  id         String            @id @default(cuid())
+  vehicleId  String
+  spotId     String
+  status     String            @default("ACTIVE")
+  enteredAt  DateTime          @default(now())
+  exitedAt   DateTime?
+  vehicle    Vehicle           @relation(fields: [vehicleId], references: [id])
+  spot       ParkingSpot       @relation(fields: [spotId], references: [id])
+  detections CameraDetection[]
+}
+
+model CameraDetection {
+  id               String          @id @default(cuid())
+  correlationId    String          @unique
+  sessionId        String?
+  vehicleId        String
+  plate            String
+  brand            String
+  model            String
+  plateConfidence  Float?
+  modelConfidence  Float?
+  direction        String
+  camera           String
+  provider         String          @default("SIMULATION")
+  needsHumanReview Boolean         @default(false)
+  warningsJson     String          @default("[]")
+  session          ParkingSession? @relation(fields: [sessionId], references: [id])
+  vehicle          Vehicle         @relation(fields: [vehicleId], references: [id])
+  createdAt        DateTime        @default(now())
+}
+
+model IntegrationEvent {
+  id            String       @id @default(cuid())
+  reservationId String?
+  provider      String
+  operation     String
+  outcome       String
+  detailJson    String       @default("{}")
+  reservation   Reservation? @relation(fields: [reservationId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  entity     String
+  entityId   String
+  action     String
+  source     String
+  detailJson String   @default("{}")
+  createdAt  DateTime @default(now())
+}
