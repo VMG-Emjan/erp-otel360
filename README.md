@@ -1,22 +1,22 @@
-# Otel360 Yerel Demo
+# Otel360 Local Demo
 
-Otel360; restoran adisyonlarını reçete bazlı stok hareketlerine, mobil misafir işlemlerini resepsiyona ve Gemini Vision destekli araç analizini otopark haritasına bağlayan Türkçe bir otel operasyon demosudur.
+Otel360 is a Turkish-language hotel operations demo that links restaurant checks (adisyon) to recipe-based stock movements, mobile guest actions to the front desk, and Gemini Vision-powered vehicle analysis to the parking map.
 
-## Hazır akışlar
+## Ready-made flows
 
-- Adisyon oluşturma ve teslim anında atomik, idempotent stok düşümü
-- Mobil check-in/out ve OPERA PMS simülasyon kaydı
-- Süreli dijital oda anahtarı ve NFC kapı açma simülasyonu
-- Misafir talebi oluşturma, resepsiyonda işleme alma ve tamamlama
-- Gemini Vision ile görselden araç/plaka/model analizi ve otomatik park yeri atama
-- Gemini anahtarı veya internet yokken otomatik deterministik sunum yedeği
-- Tek tuşla güvenli demo sıfırlama
+- Creating a restaurant check, with atomic, idempotent stock deduction at the moment of delivery
+- Mobile check-in/out and an OPERA PMS simulation record
+- Time-limited digital room key and NFC door-unlock simulation
+- Creating a guest request, taking it into processing at the front desk and completing it
+- Vehicle/plate/model analysis from an image with Gemini Vision and automatic parking space assignment
+- Automatic deterministic presentation fallback when there is no Gemini key or no internet connection
+- One-click safe demo reset
 
-Gerçek NFC kilidi ve OPERA sistemi bağlı değildir; bu alanlar **SİMÜLASYON** olarak işaretlenir. Gemini yapılandırılmışsa seçilen araç görseli analiz için Google Gemini API'ye gönderilir, fakat görsel dosya olarak saklanmaz. Çevrimdışı sunumda otopark akışı otomatik olarak deterministik yedeğe geçer.
+No real NFC lock or OPERA system is connected; these areas are marked as **SİMÜLASYON** (simulation). If Gemini is configured, the selected vehicle image is sent to the Google Gemini API for analysis, but the image is not stored as a file. In an offline presentation, the parking flow automatically switches to the deterministic fallback.
 
-## Gemini Vision yapılandırması
+## Gemini Vision configuration
 
-`.env.local` içinde anahtarın kendisini veya anahtar dosyasının yolunu tanımlayın:
+In `.env.local`, define either the key itself or the path to a key file:
 
 ```dotenv
 GEMINI_API_KEY="..."
@@ -25,9 +25,9 @@ GEMINI_API_KEY_FILE="C:/gizli/gemini.key"
 GEMINI_MODEL="gemini-3.5-flash"
 ```
 
-Anahtar istemciye aktarılmaz. API yalnız JPEG/PNG/WEBP kabul eder, dosya imzasını doğrular ve yüklemeyi 8 MB ile sınırlar.
+The key is never passed to the client. The API accepts only JPEG/PNG/WEBP, validates the file signature and limits uploads to 8 MB.
 
-## Hızlı başlangıç
+## Quick start
 
 ```powershell
 npm install
@@ -38,11 +38,11 @@ npm run build
 npm start
 ```
 
-Uygulama: <http://127.0.0.1:3000/genel-bakis>
+Application: <http://127.0.0.1:3000/genel-bakis>
 
-Ayrıntılı sunum ve tekrar kurulum adımları için [KURULUM.md](KURULUM.md) dosyasına bakın.
+For detailed presentation and reinstallation steps, see [KURULUM.md](KURULUM.md).
 
-## Doğrulama
+## Verification
 
 ```powershell
 npm run lint
