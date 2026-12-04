@@ -1,5 +1,7 @@
 # Otel360 Local Demo
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/erp-otel360/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 Otel360 is a Turkish-language hotel operations demo that links restaurant checks (adisyon) to recipe-based stock movements, mobile guest actions to the front desk, and Gemini Vision-powered vehicle analysis to the parking map.
 
 ## Ready-made flows
